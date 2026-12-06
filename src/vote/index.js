@@ -2,10 +2,11 @@ import { registerBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 import metadata from './block.json';
+import { supportsBlockTypeTemplate } from '../utils/editor';
 
 import './style.scss';
 
-const TEMPLATE = [
+export const TEMPLATE = [
 	[
 		'core/heading',
 		{
@@ -42,11 +43,14 @@ const TEMPLATE = [
 
 export function Edit() {
 	const blockProps = useBlockProps();
+	const templateProps = supportsBlockTypeTemplate()
+		? {}
+		: { template: TEMPLATE };
 
 	return (
 		<div { ...blockProps }>
 			<form name="beastfeedbacks_vote_form">
-				<InnerBlocks template={ TEMPLATE } templateLock={ false } />
+				<InnerBlocks { ...templateProps } templateLock={ false } />
 			</form>
 		</div>
 	);
@@ -56,6 +60,8 @@ export function Edit() {
  * 投票ボタン
  */
 registerBlockType( metadata.name, {
+	template: TEMPLATE,
+
 	save: () => {
 		const blockProps = useBlockProps.save();
 

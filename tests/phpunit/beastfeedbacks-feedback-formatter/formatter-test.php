@@ -71,7 +71,16 @@ class BeastFeedbacks_Feedback_Formatter_Test extends BeastFeedbacks_TestCase {
 
 		$post = get_post( $post_id );
 
-		$row_data = $this->formatter->format_post_data( $post );
+		$page_link_filter = static function ( $link, $linked_post_id ) use ( $parent_id ) {
+			return (int) $linked_post_id === $parent_id ? 'http://example.org/test-parent/' : $link;
+		};
+
+		add_filter( 'page_link', $page_link_filter, 10, 2 );
+		try {
+			$row_data = $this->formatter->format_post_data( $post );
+		} finally {
+			remove_filter( 'page_link', $page_link_filter, 10 );
+		}
 
 		$this->assertIsArray( $row_data );
 		$this->assertStringContainsString( 'test-parent', $row_data['source'] );
@@ -120,7 +129,16 @@ class BeastFeedbacks_Feedback_Formatter_Test extends BeastFeedbacks_TestCase {
 
 		$post = get_post( $post_id );
 
-		$row_data = $this->formatter->format_post_data( $post );
+		$page_link_filter = static function ( $link, $linked_post_id ) use ( $parent_id ) {
+			return (int) $linked_post_id === $parent_id ? 'http://example.org/test-parent/' : $link;
+		};
+
+		add_filter( 'page_link', $page_link_filter, 10, 2 );
+		try {
+			$row_data = $this->formatter->format_post_data( $post );
+		} finally {
+			remove_filter( 'page_link', $page_link_filter, 10 );
+		}
 
 		$this->assertIsArray( $row_data );
 		$this->assertStringContainsString( 'test-parent', $row_data['source'] ); // Not overwritten

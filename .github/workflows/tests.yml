@@ -139,6 +139,8 @@ jobs:
                       wp: '6.8'
                     - php: '8.5'
                       wp: '7.1'
+                    - php: '8.5'
+                      wp: '7.2-branch'
 
         steps:
             - name: Checkout

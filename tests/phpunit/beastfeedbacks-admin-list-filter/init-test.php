@@ -11,13 +11,23 @@
 class BeastFeedbacks_Admin_List_Filter_Init_Test extends BeastFeedbacks_TestCase {
 
 	/**
+	 * Set up method to clear pre-existing hooks before asserting init().
+	 *
+	 * @return void
+	 */
+	protected function set_up(): void {
+		parent::set_up();
+		$this->unhook_admin_list_filter();
+	}
+
+	/**
 	 * Tear down method to clean up hooks.
 	 *
 	 * @return void
 	 */
 	protected function tear_down(): void {
+		$this->unhook_admin_list_filter();
 		parent::tear_down();
-		$this->remove_all_filters();
 	}
 
 	/**

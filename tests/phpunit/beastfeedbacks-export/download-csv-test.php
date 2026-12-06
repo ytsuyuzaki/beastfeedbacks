@@ -8,6 +8,7 @@
 class BeastFeedbacks_Export_Download_Csv_Test extends BeastFeedbacks_TestCase {
 
 	protected function tear_down(): void {
+		$this->unhook_admin_list_filter();
 		$_REQUEST = array();
 		$_GET     = array();
 		$_POST    = array();
@@ -337,6 +338,7 @@ class BeastFeedbacks_Export_Download_Csv_Test extends BeastFeedbacks_TestCase {
 
 		$admin = \BeastFeedbacks_Export::get_instance();
 		$admin->init();
+		\BeastFeedbacks_Admin_List_Filter::get_instance()->init();
 		$nonce = wp_create_nonce( 'beastfeedbacks_csv_export' );
 
 		// 1. Filter by type 'vote'

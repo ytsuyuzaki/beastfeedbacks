@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { Edit } from '../index';
 
 describe( 'Like Block Edit component', () => {
+	afterEach( () => {
+		delete window.beastfeedbacksEditor;
+	} );
+
 	it( 'renders block props wrapper and form', () => {
 		const { container } = render( <Edit /> );
 
@@ -50,5 +54,17 @@ describe( 'Like Block Edit component', () => {
 
 		const templateLock = innerBlocks.getAttribute( 'data-template-lock' );
 		expect( templateLock ).toBe( 'all' );
+	} );
+
+	it( 'omits InnerBlocks template prop when block type template support is active', () => {
+		window.beastfeedbacksEditor = { supportsBlockTypeTemplate: true };
+
+		render( <Edit /> );
+
+		const innerBlocks = screen.getByTestId( 'mock-inner-blocks' );
+		expect( innerBlocks.getAttribute( 'data-template' ) ).toBeNull();
+		expect( innerBlocks.getAttribute( 'data-template-lock' ) ).toBe(
+			'all'
+		);
 	} );
 } );

@@ -65,16 +65,16 @@ class Render_Test extends BeastFeedbacks_TestCase {
 	 * Test render_source_column method.
 	 */
 	public function test_render_source_column() {
-		$parent_id = wp_insert_post(
+		$parent_id = $this->create_post(
 			array(
-				'post_type'  => 'post',
-				'post_title' => 'Test Parent',
-				'post_name'  => 'test-parent',
-				'post_status'=> 'publish',
+				'post_type'   => 'post',
+				'post_title'  => 'Test Parent',
+				'post_name'   => 'test-parent',
+				'post_status' => 'publish',
 			)
 		);
 
-		$post_id = wp_insert_post(
+		$post_id = $this->create_post(
 			array(
 				'post_type'   => 'beastfeedbacks',
 				'post_title'  => 'Test Feedback',
@@ -82,9 +82,18 @@ class Render_Test extends BeastFeedbacks_TestCase {
 			)
 		);
 
-		ob_start();
-		$this->renderer->render_source_column( $post_id );
-		$output = ob_get_clean();
+		$permalink_filter = static function ( $permalink, $post ) use ( $parent_id ) {
+			return (int) $post->ID === $parent_id ? 'http://example.org/test-parent/' : $permalink;
+		};
+
+		add_filter( 'post_link', $permalink_filter, 10, 2 );
+		try {
+			ob_start();
+			$this->renderer->render_source_column( $post_id );
+			$output = ob_get_clean();
+		} finally {
+			remove_filter( 'post_link', $permalink_filter, 10 );
+		}
 
 		$this->assertStringContainsString( '<a href="', $output );
 		$this->assertStringContainsString( 'test-parent', $output );

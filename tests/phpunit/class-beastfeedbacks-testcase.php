@@ -245,4 +245,20 @@ abstract class BeastFeedbacks_TestCase extends TestCase {
 
 		return $html;
 	}
+
+	/**
+	 * Remove hooks registered by BeastFeedbacks_Admin_List_Filter::init().
+	 */
+	protected function unhook_admin_list_filter(): void {
+		$filter = \BeastFeedbacks_Admin_List_Filter::get_instance();
+		remove_action( 'restrict_manage_posts', array( $filter, 'add_type_filter' ) );
+		remove_action( 'restrict_manage_posts', array( $filter, 'add_source_filter' ) );
+		remove_action( 'pre_get_posts', array( $filter, 'type_filter_result' ) );
+		remove_action( 'pre_get_posts', array( $filter, 'source_filter_result' ) );
+		remove_filter( 'the_posts', array( $filter, 'prime_parent_post_caches' ), 10 );
+		remove_action( "save_post_{$filter->post_type}", array( $filter, 'clear_source_filter_cache' ), 10 );
+		remove_action( 'deleted_post', array( $filter, 'clear_source_filter_cache' ), 10 );
+		remove_action( 'trashed_post', array( $filter, 'clear_source_filter_cache' ), 10 );
+		remove_action( 'untrashed_post', array( $filter, 'clear_source_filter_cache' ), 10 );
+	}
 }

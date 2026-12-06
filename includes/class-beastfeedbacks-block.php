@@ -99,6 +99,30 @@ class BeastFeedbacks_Block {
 		$file = BEASTFEEDBACKS_DIR . 'build/' . $name . '/init.php';
 		if ( file_exists( $file ) ) {
 			require $file;
+			$this->attach_editor_config( $name );
+		}
+	}
+
+	/**
+	 * Attach editor runtime compatibility flags to block editor scripts.
+	 *
+	 * @param string $name Block directory name.
+	 * @return void
+	 */
+	public function attach_editor_config( string $name ): void {
+		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( 'beastfeedbacks/' . $name );
+		if ( ! $block_type || empty( $block_type->editor_script_handles ) ) {
+			return;
+		}
+
+		$handle = $block_type->editor_script_handles[0];
+		$config = array(
+			'supportsBlockTypeTemplate' => version_compare( get_bloginfo( 'version' ), '7.2-alpha', '>=' ),
+		);
+		$script = 'window.beastfeedbacksEditor = Object.assign( window.beastfeedbacksEditor || {}, ' . wp_json_encode( $config ) . ' );';
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		if ( ! is_array( $before ) || ! in_array( $script, $before, true ) ) {
+			wp_add_inline_script( $handle, $script, 'before' );
 		}
 	}
 }
