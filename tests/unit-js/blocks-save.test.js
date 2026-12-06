@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { registerBlockType } from '@wordpress/blocks';
 
 // Import block modules to trigger registerBlockType calls
-import '../../src/like/index';
-import '../../src/vote/index';
-import '../../src/survey-form/index';
+import { TEMPLATE as LIKE_TEMPLATE } from '../../src/like/index';
+import { TEMPLATE as VOTE_TEMPLATE } from '../../src/vote/index';
+import { TEMPLATE as SURVEY_FORM_TEMPLATE } from '../../src/survey-form/index';
 import variationsFromExport from '../../src/survey-form/variations';
 import '../../src/survey-input/index';
 import '../../src/survey-choice/index';
@@ -33,6 +33,12 @@ describe( 'Block save functions & variations', () => {
 				screen.getByTestId( 'mock-inner-blocks-content' )
 			).toBeInTheDocument();
 		} );
+
+		it( 'declares template in block type settings', () => {
+			const config = getBlockConfig( 'beastfeedbacks/like' );
+			expect( config.template ).toEqual( LIKE_TEMPLATE );
+			expect( config.template[ 0 ][ 0 ] ).toBe( 'core/button' );
+		} );
 	} );
 
 	describe( 'Vote block save', () => {
@@ -50,6 +56,13 @@ describe( 'Block save functions & variations', () => {
 			expect(
 				screen.getByTestId( 'mock-inner-blocks-content' )
 			).toBeInTheDocument();
+		} );
+
+		it( 'declares template in block type settings', () => {
+			const config = getBlockConfig( 'beastfeedbacks/vote' );
+			expect( config.template ).toEqual( VOTE_TEMPLATE );
+			expect( config.template[ 0 ][ 0 ] ).toBe( 'core/heading' );
+			expect( config.template[ 1 ][ 0 ] ).toBe( 'core/buttons' );
 		} );
 	} );
 
@@ -73,6 +86,20 @@ describe( 'Block save functions & variations', () => {
 		it( 'registers variations in block configuration', () => {
 			const config = getBlockConfig( 'beastfeedbacks/survey-form' );
 			expect( config.variations ).toEqual( variationsFromExport );
+		} );
+
+		it( 'declares template in block type settings', () => {
+			const config = getBlockConfig( 'beastfeedbacks/survey-form' );
+			expect( config.template ).toEqual( SURVEY_FORM_TEMPLATE );
+			expect( config.template ).toHaveLength( 4 );
+			expect( config.template[ 0 ][ 0 ] ).toBe( 'core/heading' );
+			expect( config.template[ 1 ][ 0 ] ).toBe(
+				'beastfeedbacks/survey-choice'
+			);
+			expect( config.template[ 2 ][ 0 ] ).toBe(
+				'beastfeedbacks/survey-input'
+			);
+			expect( config.template[ 3 ][ 0 ] ).toBe( 'core/button' );
 		} );
 	} );
 

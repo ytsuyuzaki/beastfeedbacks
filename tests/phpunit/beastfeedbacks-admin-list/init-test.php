@@ -16,8 +16,12 @@ class BeastFeedbacks_Admin_List_Init_Test extends BeastFeedbacks_TestCase {
 	 * @return void
 	 */
 	protected function tear_down(): void {
+		$admin_list = \BeastFeedbacks_Admin_List::get_instance();
+		remove_filter( 'post_row_actions', array( $admin_list, 'manage_post_row_actions' ), 10 );
+		remove_filter( 'wp_untrash_post_status', array( $admin_list, 'untrash_beastfeedbacks_status_handler' ), 10 );
+		remove_filter( 'manage_' . $admin_list->post_type . '_posts_columns', array( $admin_list, 'manage_posts_columns' ) );
+		remove_action( 'manage_posts_custom_column', array( $admin_list, 'manage_posts_custom_column' ), 10 );
 		parent::tear_down();
-		$this->remove_all_filters();
 	}
 
 	/**

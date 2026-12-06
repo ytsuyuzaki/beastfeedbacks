@@ -151,6 +151,50 @@ class Init_Blocks_Test extends BeastFeedbacks_TestCase {
 	}
 
 	/**
+	 * Test that init_block() attaches runtime editor config without duplicating inline scripts.
+	 *
+	 * @test
+	 */
+	public function test_init_block_attaches_editor_config_inline_script(): void {
+		$registry  = \WP_Block_Type_Registry::get_instance();
+		$full_name = 'beastfeedbacks/like';
+
+		if ( $registry->is_registered( $full_name ) ) {
+			unregister_block_type( $full_name );
+		}
+
+		$instance = \BeastFeedbacks_Block::get_instance();
+		$instance->init_block( 'like' );
+		$instance->attach_editor_config( 'like' );
+
+		$block_type = $registry->get_registered( $full_name );
+		$this->assertNotNull( $block_type );
+		$this->assertNotEmpty( $block_type->editor_script_handles );
+
+		$handle = $block_type->editor_script_handles[0];
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		$this->assertIsArray( $before );
+
+		$expected_flag = version_compare( get_bloginfo( 'version' ), '7.2-alpha', '>=' );
+		$expected_json = wp_json_encode( array( 'supportsBlockTypeTemplate' => $expected_flag ) );
+		$matches       = array_values(
+			array_filter(
+				$before,
+				static function ( $item ) {
+					return is_string( $item ) && false !== strpos( $item, 'window.beastfeedbacksEditor' );
+				}
+			)
+		);
+
+		$this->assertCount( 1, $matches );
+		$this->assertStringContainsString( $expected_json, $matches[0] );
+
+		if ( $registry->is_registered( $full_name ) ) {
+			unregister_block_type( $full_name );
+		}
+	}
+
+	/**
 	 * Data provider for block names.
 	 *
 	 * @return array<string, array{0: string}>

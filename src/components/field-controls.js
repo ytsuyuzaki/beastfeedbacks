@@ -2,7 +2,6 @@ import { __ } from '@wordpress/i18n';
 import { BlockControls, InspectorControls } from '@wordpress/block-editor';
 import {
 	Button,
-	ButtonGroup,
 	PanelBody,
 	ToggleControl,
 	ToolbarGroup,
@@ -19,7 +18,11 @@ function WidthPanel( { selectedWidth, setAttributes } ) {
 
 	return (
 		<PanelBody title={ __( 'Width settings' ) }>
-			<ButtonGroup aria-label={ __( 'Button width' ) }>
+			<div
+				role="group"
+				className="components-button-group"
+				aria-label={ __( 'Button width' ) }
+			>
 				{ [ 25, 50, 75, 100 ].map( ( widthValue ) => {
 					return (
 						<Button
@@ -36,7 +39,7 @@ function WidthPanel( { selectedWidth, setAttributes } ) {
 						</Button>
 					);
 				} ) }
-			</ButtonGroup>
+			</div>
 		</PanelBody>
 	);
 }
@@ -58,6 +61,7 @@ export default function FieldControls( {
 
 				<PanelBody title={ __( 'Field settings', 'beastfeedbacks' ) }>
 					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __( 'Required input', 'beastfeedbacks' ) }
 						className="label__required"
 						checked={ attributes.required }

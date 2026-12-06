@@ -11,6 +11,7 @@ class BeastFeedbacks_Export_Get_Export_Posts_Test extends BeastFeedbacks_TestCas
 	 * Clean up request globals after each test.
 	 */
 	protected function tear_down(): void {
+		$this->unhook_admin_list_filter();
 		$_REQUEST = array();
 		$_GET     = array();
 		$_POST    = array();
@@ -101,6 +102,7 @@ class BeastFeedbacks_Export_Get_Export_Posts_Test extends BeastFeedbacks_TestCas
 	public function get_export_posts_respects_type_filter(): void {
 		$admin = \BeastFeedbacks_Export::get_instance();
 		$admin->init();
+		\BeastFeedbacks_Admin_List_Filter::get_instance()->init();
 
 		$survey_id = $this->create_post(
 			array(
@@ -137,6 +139,7 @@ class BeastFeedbacks_Export_Get_Export_Posts_Test extends BeastFeedbacks_TestCas
 	public function get_export_posts_respects_source_filter(): void {
 		$admin = \BeastFeedbacks_Export::get_instance();
 		$admin->init();
+		\BeastFeedbacks_Admin_List_Filter::get_instance()->init();
 
 		$parent1_id = $this->create_post( array( 'post_type' => 'page' ) );
 		$parent2_id = $this->create_post( array( 'post_type' => 'page' ) );

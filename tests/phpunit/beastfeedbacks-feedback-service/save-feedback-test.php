@@ -60,7 +60,13 @@ class BeastFeedbacks_Feedback_Service_Save_Feedback_Test extends BeastFeedbacks_
 
 		$post = get_post( $saved_id );
 		$this->assertNotNull( $post );
-		$this->assertSame( '127.0.0.1 - alert("xss") Title O\'Connor', $post->post_title );
+		// WordPress 7.2's HTML API-based wp_kses() strips <script> contents in addition to the tags.
+		$expected_title = version_compare( get_bloginfo( 'version' ), '7.2-alpha', '>=' )
+			? '127.0.0.1 -  Title O\'Connor'
+			: '127.0.0.1 - alert("xss") Title O\'Connor';
+		$this->assertSame( $expected_title, $post->post_title );
+		$this->assertStringNotContainsString( '<script>', $post->post_title );
+		$this->assertStringNotContainsString( '<b>', $post->post_title );
 		$this->assertSame( md5( $raw_title ), $post->post_name );
 	}
 

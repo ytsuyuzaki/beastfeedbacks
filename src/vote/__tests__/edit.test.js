@@ -3,6 +3,10 @@ import { Edit } from '../index';
 import { __ } from '@wordpress/i18n';
 
 describe( 'Vote Block Edit component', () => {
+	afterEach( () => {
+		delete window.beastfeedbacksEditor;
+	} );
+
 	it( 'renders block props wrapper and inner blocks', () => {
 		render( <Edit /> );
 
@@ -63,6 +67,16 @@ describe( 'Vote Block Edit component', () => {
 	it( 'renders inner blocks with templateLock set to false', () => {
 		render( <Edit /> );
 		const innerBlocks = screen.getByTestId( 'mock-inner-blocks' );
+		expect( innerBlocks ).toHaveAttribute( 'data-template-lock', 'false' );
+	} );
+
+	it( 'omits InnerBlocks template prop when block type template support is active', () => {
+		window.beastfeedbacksEditor = { supportsBlockTypeTemplate: true };
+
+		render( <Edit /> );
+
+		const innerBlocks = screen.getByTestId( 'mock-inner-blocks' );
+		expect( innerBlocks.getAttribute( 'data-template' ) ).toBeNull();
 		expect( innerBlocks ).toHaveAttribute( 'data-template-lock', 'false' );
 	} );
 } );

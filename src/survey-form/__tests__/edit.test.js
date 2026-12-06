@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { Edit } from '../index';
 
 describe( 'Survey Form Block Edit component', () => {
+	afterEach( () => {
+		delete window.beastfeedbacksEditor;
+	} );
+
 	it( 'renders form and inner blocks container', () => {
 		render( <Edit /> );
 
@@ -33,5 +37,20 @@ describe( 'Survey Form Block Edit component', () => {
 			'beastfeedbacks/survey-input'
 		);
 		expect( options.template[ 3 ][ 0 ] ).toBe( 'core/button' );
+	} );
+
+	it( 'omits useInnerBlocksProps template option when block type template support is active', () => {
+		window.beastfeedbacksEditor = { supportsBlockTypeTemplate: true };
+
+		render( <Edit /> );
+
+		const innerBlocksProps = screen.getByTestId(
+			'mock-inner-blocks-props'
+		);
+		const options = JSON.parse(
+			innerBlocksProps.getAttribute( 'data-options' )
+		);
+
+		expect( options.template ).toBeUndefined();
 	} );
 } );

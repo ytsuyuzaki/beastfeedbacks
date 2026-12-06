@@ -13,14 +13,26 @@ class BeastFeedbacks_Public_Register_Beastfeedbacks_Form_Test extends BeastFeedb
 		if ( ! defined( 'DOING_AJAX' ) ) {
 			define( 'DOING_AJAX', true );
 		}
+
+		$this->clear_rate_limit_transients();
 	}
 
 	protected function tear_down(): void {
 		unset( $_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_USER_AGENT'] );
 		$_POST    = array();
 		$_REQUEST = array();
+		$this->clear_rate_limit_transients();
 
 		parent::tear_down();
+	}
+
+	/**
+	 * Clear rate-limit transients used across tests in this class.
+	 */
+	private function clear_rate_limit_transients(): void {
+		foreach ( array( 'unknown', '127.0.0.1', '192.0.2.10', '192.0.2.20', '198.51.100.42', '198.51.100.43' ) as $ip ) {
+			delete_transient( 'bf_rl_' . md5( $ip ) );
+		}
 	}
 
 	/**
@@ -130,15 +142,32 @@ class BeastFeedbacks_Public_Register_Beastfeedbacks_Form_Test extends BeastFeedb
 		);
 		$_REQUEST = $_POST;
 
+		$captured_message = null;
+		$captured_status  = null;
+		$die_handler      = static function () use ( &$captured_message, &$captured_status ) {
+			return static function ( $message, $title = '', $args = array() ) use ( &$captured_message, &$captured_status ) {
+				$captured_message = $message;
+				$captured_status  = is_array( $args ) && isset( $args['response'] ) ? $args['response'] : null;
+				throw new RuntimeException( 'wp_die' );
+			};
+		};
+
+		add_filter( 'wp_die_ajax_handler', $die_handler );
+		add_filter( 'wp_die_handler', $die_handler );
 		$caught_exception = false;
 		try {
 			BeastFeedbacks_Public::get_instance()->register_beastfeedbacks_form();
-		} catch ( WPAjaxDieStopException $e ) {
+		} catch ( RuntimeException $e ) {
 			$caught_exception = true;
-			$this->assertSame( 403, $this->status );
+			$this->assertSame( 'wp_die', $e->getMessage() );
+		} finally {
+			remove_filter( 'wp_die_ajax_handler', $die_handler );
+			remove_filter( 'wp_die_handler', $die_handler );
 		}
 
 		$this->assertTrue( $caught_exception );
+		$this->assertSame( -1, $captured_message );
+		$this->assertSame( 403, $captured_status );
 	}
 
 	/**
@@ -216,7 +245,7 @@ class BeastFeedbacks_Public_Register_Beastfeedbacks_Form_Test extends BeastFeedb
 
 		$response = $this->call_ajax_handler();
 
-		$this->assertSame( 0, $response['success'] );
+		$this->assertFalse( $response['success'] );
 		$this->assertSame( 'Invalid post ID', $response['data']['message'] );
 
 		// Trashed post ID.
@@ -230,7 +259,7 @@ class BeastFeedbacks_Public_Register_Beastfeedbacks_Form_Test extends BeastFeedb
 
 		$response = $this->call_ajax_handler();
 
-		$this->assertSame( 0, $response['success'] );
+		$this->assertFalse( $response['success'] );
 		$this->assertSame( 'Invalid post ID', $response['data']['message'] );
 
 		// Target post is itself a feedback post ('beastfeedbacks' post type).
@@ -241,7 +270,7 @@ class BeastFeedbacks_Public_Register_Beastfeedbacks_Form_Test extends BeastFeedb
 
 		$response = $this->call_ajax_handler();
 
-		$this->assertSame( 0, $response['success'] );
+		$this->assertFalse( $response['success'] );
 		$this->assertSame( 'Invalid post ID', $response['data']['message'] );
 	}
 
@@ -267,7 +296,7 @@ class BeastFeedbacks_Public_Register_Beastfeedbacks_Form_Test extends BeastFeedb
 		$response = $this->call_ajax_handler();
 
 		$this->assertFalse( $response['success'] );
-		$this->assertSame( 'Invalid request', $response['data']['message'] );
+		$this->assertSame( 'Invalid feedback type', $response['data']['message'] );
 	}
 
 	/**
@@ -312,7 +341,7 @@ class BeastFeedbacks_Public_Register_Beastfeedbacks_Form_Test extends BeastFeedb
 
 		// The 11th request should be rate limited.
 		$response = $this->call_ajax_handler();
-		$this->assertSame( 0, $response['success'] );
+		$this->assertFalse( $response['success'] );
 		$this->assertSame( 'Too many requests', $response['data']['message'] );
 
 		// A different IP address should not be rate limited.

@@ -1,60 +1,58 @@
 <?php
 /**
- * admin_enqueue_scripts
+ * Tests for BeastFeedbacks_Admin_Menu::admin_enqueue_scripts().
+ *
+ * @package BeastFeedbacks
  */
+
 class Admin_Enqueue_Scripts_Test extends BeastFeedbacks_TestCase {
+
 	/**
-	 * Tear down
+	 * Clean up enqueued assets and current screen state.
 	 */
 	protected function tear_down(): void {
+		wp_dequeue_script( BEASTFEEDBACKS_DOMAIN );
+		wp_deregister_script( BEASTFEEDBACKS_DOMAIN );
+		wp_dequeue_style( BEASTFEEDBACKS_DOMAIN );
+		wp_deregister_style( BEASTFEEDBACKS_DOMAIN );
+		set_current_screen( 'front' );
+		unset( $GLOBALS['current_screen'] );
 		parent::tear_down();
 	}
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Verify assets are enqueued on the edit-beastfeedbacks screen.
 	 */
-	public function test_admin_enqueue_scripts() {
+	public function test_admin_enqueue_scripts(): void {
+		set_current_screen( 'edit-beastfeedbacks' );
+
 		$target = BeastFeedbacks_Admin_Menu::get_instance();
-
-		$screen_mock     = new stdClass();
-		$screen_mock->id = 'edit-beastfeedbacks';
-		\Brain\Monkey\Functions\expect( 'get_current_screen' )->once()->andReturn( $screen_mock );
-
-		\Brain\Monkey\Functions\expect( 'wp_enqueue_script' )->once()->with(
-			BEASTFEEDBACKS_DOMAIN,
-			BEASTFEEDBACKS_URL . 'public/js/beastfeedbacks-admin.js',
-			array(),
-			BEASTFEEDBACKS_VERSION,
-			true
-		);
-
-		\Brain\Monkey\Functions\expect( 'wp_enqueue_style' )->once()->with(
-			BEASTFEEDBACKS_DOMAIN,
-			BEASTFEEDBACKS_URL . 'public/css/beastfeedbacks-admin.css',
-			array(),
-			BEASTFEEDBACKS_VERSION
-		);
-
 		$target->admin_enqueue_scripts();
-		$this->assertTrue( true );
+
+		$this->assertTrue( wp_script_is( BEASTFEEDBACKS_DOMAIN, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( BEASTFEEDBACKS_DOMAIN, 'enqueued' ) );
+
+		global $wp_scripts, $wp_styles;
+
+		$script = $wp_scripts->registered[ BEASTFEEDBACKS_DOMAIN ];
+		$this->assertSame( BEASTFEEDBACKS_URL . 'public/js/beastfeedbacks-admin.js', $script->src );
+		$this->assertSame( BEASTFEEDBACKS_VERSION, $script->ver );
+
+		$style = $wp_styles->registered[ BEASTFEEDBACKS_DOMAIN ];
+		$this->assertSame( BEASTFEEDBACKS_URL . 'public/css/beastfeedbacks-admin.css', $style->src );
+		$this->assertSame( BEASTFEEDBACKS_VERSION, $style->ver );
 	}
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Verify assets are not enqueued on unrelated admin screens.
 	 */
-	public function test_admin_enqueue_scripts_other_screen() {
+	public function test_admin_enqueue_scripts_other_screen(): void {
+		set_current_screen( 'post' );
+
 		$target = BeastFeedbacks_Admin_Menu::get_instance();
-
-		$screen_mock     = new stdClass();
-		$screen_mock->id = 'post';
-		\Brain\Monkey\Functions\expect( 'get_current_screen' )->once()->andReturn( $screen_mock );
-
-		\Brain\Monkey\Functions\expect( 'wp_enqueue_script' )->never();
-		\Brain\Monkey\Functions\expect( 'wp_enqueue_style' )->never();
-
 		$target->admin_enqueue_scripts();
-		$this->assertTrue( true );
+
+		$this->assertFalse( wp_script_is( BEASTFEEDBACKS_DOMAIN, 'enqueued' ) );
+		$this->assertFalse( wp_style_is( BEASTFEEDBACKS_DOMAIN, 'enqueued' ) );
 	}
 }

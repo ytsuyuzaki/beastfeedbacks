@@ -156,8 +156,14 @@ class BeastFeedbacks_Rate_Limiter_Is_Rate_Limited_Test extends BeastFeedbacks_Te
 	 * Verify that is_rate_limited bypasses rate limiting for administrators.
 	 */
 	public function test_is_rate_limited_bypasses_for_admins(): void {
-		$user_id = $this->create_user( array( 'role' => 'administrator' ) );
-		wp_set_current_user( $user_id );
+		$this->admin_id = wp_insert_user(
+			array(
+				'user_login' => 'test_admin_' . uniqid(),
+				'user_pass'  => 'password',
+				'role'       => 'administrator',
+			)
+		);
+		wp_set_current_user( $this->admin_id );
 
 		$this->assertFalse( $this->service->is_rate_limited( '198.51.100.50' ) );
 

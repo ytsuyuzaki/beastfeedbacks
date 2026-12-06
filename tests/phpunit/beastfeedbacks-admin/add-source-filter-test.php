@@ -8,6 +8,7 @@
 class BeastFeedbacks_Admin_Add_Source_Filter_Test extends BeastFeedbacks_TestCase {
 
 	protected function tear_down(): void {
+		$this->unhook_admin_list_filter();
 		set_current_screen( 'front' );
 		unset( $GLOBALS['current_screen'] );
 		parent::tear_down();
@@ -98,6 +99,7 @@ class BeastFeedbacks_Admin_Add_Source_Filter_Test extends BeastFeedbacks_TestCas
 	/** @test */
 	public function post_mutations_invalidate_source_filter_cache(): void {
 		\BeastFeedbacks_Admin::get_instance()->init();
+		\BeastFeedbacks_Admin_List_Filter::get_instance()->init();
 
 		$parent_id = $this->create_post(
 			array(
