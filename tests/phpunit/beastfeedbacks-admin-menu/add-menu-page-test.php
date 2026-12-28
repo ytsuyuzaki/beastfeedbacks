@@ -32,7 +32,7 @@ class Add_Menu_Page_Test extends BeastFeedbacks_TestCase {
 				if ( isset( $item[2] ) && 'edit.php?post_type=beastfeedbacks' === $item[2] ) {
 					$found_menu = true;
 					$this->assertSame( 'BeastFeedbacks', $item[0] );
-					$this->assertSame( 'edit_pages', $item[1] );
+					$this->assertSame( 'manage_options', $item[1] );
 					$this->assertSame( 'dashicons-feedback', $item[6] ?? '' );
 					break;
 				}

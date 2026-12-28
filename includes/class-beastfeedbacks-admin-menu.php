@@ -91,7 +91,7 @@ class BeastFeedbacks_Admin_Menu {
 		add_menu_page(
 			'BeastFeedbacks',
 			'BeastFeedbacks',
-			'edit_pages',
+			'manage_options',
 			'edit.php?post_type=' . $this->post_type,
 			'',
 			'dashicons-feedback'
@@ -117,8 +117,20 @@ class BeastFeedbacks_Admin_Menu {
 
 				'map_meta_cap'          => true,
 				'capability_type'       => 'page',
+				// Security: Feedback data contains visitor PII (IP address, User-Agent), so all list/view/mutation capabilities are restricted to administrators.
 				'capabilities'          => array(
-					'create_posts' => 'do_not_allow',
+					'edit_posts'             => 'manage_options',
+					'edit_others_posts'      => 'manage_options',
+					'edit_published_posts'   => 'manage_options',
+					'edit_private_posts'     => 'manage_options',
+					'delete_posts'           => 'manage_options',
+					'delete_others_posts'    => 'manage_options',
+					'delete_published_posts' => 'manage_options',
+					'delete_private_posts'   => 'manage_options',
+					'publish_posts'          => 'manage_options',
+					'read_private_posts'     => 'manage_options',
+					'read'                   => 'manage_options',
+					'create_posts'           => 'do_not_allow',
 				),
 			)
 		);
