@@ -81,17 +81,13 @@ class BeastFeedbacks_CSV_Escaper {
 			"\n" => true,
 		);
 
-		// Performance optimization: Using direct byte offset $trimmed[0] avoids expensive mb_substr()
-		// overhead because all trigger characters are single-byte ASCII characters.
-		$trimmed        = ltrim( $string_field, " \v\0\x0C" );
-		$needs_escaping = ( '' !== $trimmed && isset( $active_content_triggers[ $trimmed[0] ] ) );
+		$needs_escaping = $this->starts_with_formula_trigger( $string_field, $active_content_triggers );
 
 		// Performance optimization: Avoid preg_split() overhead for strings without newlines.
 		if ( ! $needs_escaping && false !== strpbrk( $string_field, "\r\n" ) ) {
 			$lines = preg_split( '/(\r\n|\r|\n)/', $string_field );
 			foreach ( $lines as $line ) {
-				$trimmed_line = ltrim( $line, " \v\0\x0C" );
-				if ( '' !== $trimmed_line && isset( $active_content_triggers[ $trimmed_line[0] ] ) ) {
+				if ( $this->starts_with_formula_trigger( $line, $active_content_triggers ) ) {
 					$needs_escaping = true;
 					break;
 				}
@@ -103,5 +99,37 @@ class BeastFeedbacks_CSV_Escaper {
 		}
 
 		return $field;
+	}
+
+	/**
+	 * Determine whether a line begins with a spreadsheet formula trigger.
+	 *
+	 * Security: Spreadsheet applications ignore leading BOM and Unicode whitespace/format
+	 * characters, so checking only ASCII whitespace lets a formula hide behind them.
+	 *
+	 * @param string $line                   Single line of the CSV field.
+	 * @param array  $active_content_triggers Map of dangerous leading characters.
+	 * @return bool True if the line starts with a formula trigger.
+	 */
+	private function starts_with_formula_trigger( string $line, array $active_content_triggers ): bool {
+		// Performance optimization: Using direct byte offset $trimmed[0] avoids expensive mb_substr()
+		// overhead because all trigger characters are single-byte ASCII characters.
+		$trimmed = ltrim( $line, " \v\0\x0C" );
+		if ( '' === $trimmed ) {
+			return false;
+		}
+
+		if ( isset( $active_content_triggers[ $trimmed[0] ] ) ) {
+			return true;
+		}
+
+		// Strip UTF-8 BOM, Unicode separators (e.g. NBSP, ideographic space), and
+		// format characters (e.g. zero-width space) that spreadsheets skip at line start.
+		$normalized = preg_replace( '/^(?:\xEF\xBB\xBF|[\p{Z}\p{Cf}])+/u', '', $trimmed );
+		if ( ! is_string( $normalized ) ) {
+			return false;
+		}
+
+		return '' !== $normalized && isset( $active_content_triggers[ $normalized[0] ] );
 	}
 }
