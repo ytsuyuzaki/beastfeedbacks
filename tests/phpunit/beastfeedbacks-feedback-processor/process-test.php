@@ -108,6 +108,14 @@ class BeastFeedbacks_Feedback_Processor_Process_Test extends BeastFeedbacks_Test
 		$this->assertFalse( $response['success'] );
 		$this->assertSame( 400, $response['status_code'] );
 		$this->assertSame( 'Invalid request', $response['data']['message'] );
+		$this->assertSame(
+			array(
+				'success'     => false,
+				'data'        => array( 'message' => 'Invalid request' ),
+				'status_code' => 400,
+			),
+			$response
+		);
 	}
 
 	/**
