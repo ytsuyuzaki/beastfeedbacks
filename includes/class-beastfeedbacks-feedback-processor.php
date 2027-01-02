@@ -51,42 +51,26 @@ class BeastFeedbacks_Feedback_Processor {
 		$ip_address = $context->get_ip_address();
 
 		if ( BeastFeedbacks_Rate_Limiter::get_instance()->is_rate_limited( $ip_address ) ) {
-			return array(
-				'success'     => false,
-				'data'        => array( 'message' => __( 'Too many requests', 'beastfeedbacks' ) ),
-				'status_code' => 429,
-			);
+			return $this->error_response( __( 'Too many requests', 'beastfeedbacks' ), 429 );
 		}
 
 		// Security: Validate that expected parameters exist and are scalar values before sanitizing.
 		if ( ! $service->has_valid_request_params( $post_data ) ) {
-			return array(
-				'success'     => false,
-				'data'        => array( 'message' => __( 'Invalid request', 'beastfeedbacks' ) ),
-				'status_code' => 400,
-			);
+			return $this->error_response( __( 'Invalid request', 'beastfeedbacks' ), 400 );
 		}
 
 		$id   = sanitize_text_field( wp_unslash( $post_data['id'] ) );
 		$type = sanitize_text_field( wp_unslash( $post_data['beastfeedbacks_type'] ) );
 
 		if ( ! in_array( $type, BeastFeedbacks_Block::TYPES, true ) ) {
-			return array(
-				'success'     => false,
-				'data'        => array( 'message' => __( 'Invalid feedback type', 'beastfeedbacks' ) ),
-				'status_code' => 400,
-			);
+			return $this->error_response( __( 'Invalid feedback type', 'beastfeedbacks' ), 400 );
 		}
 
 		$post    = get_post( $id );
 		$post_id = $post ? (int) $post->ID : 0;
 
 		if ( ! $service->is_valid_target_post( $post_id ) ) {
-			return array(
-				'success'     => false,
-				'data'        => array( 'message' => __( 'Invalid post ID', 'beastfeedbacks' ) ),
-				'status_code' => 400,
-			);
+			return $this->error_response( __( 'Invalid post ID', 'beastfeedbacks' ), 400 );
 		}
 
 		$user_agent  = $context->get_user_agent();
@@ -97,11 +81,7 @@ class BeastFeedbacks_Feedback_Processor {
 
 		$saved = $service->save_feedback( $post_id, $type, $title, $time, $content );
 		if ( is_wp_error( $saved ) || ! $saved ) {
-			return array(
-				'success'     => false,
-				'data'        => array( 'message' => __( 'Failed to save feedback', 'beastfeedbacks' ) ),
-				'status_code' => 500,
-			);
+			return $this->error_response( __( 'Failed to save feedback', 'beastfeedbacks' ), 500 );
 		}
 
 		$response_data = $service->build_response_data( $post_id, $type );
@@ -110,6 +90,21 @@ class BeastFeedbacks_Feedback_Processor {
 			'success'     => true,
 			'data'        => $response_data,
 			'status_code' => 200,
+		);
+	}
+
+	/**
+	 * Build a standardized error response for a failed feedback request.
+	 *
+	 * @param string $message    Translated error message.
+	 * @param int    $status_code HTTP status code.
+	 * @return array Associative array containing 'success', 'data', and 'status_code'.
+	 */
+	private function error_response( string $message, int $status_code ): array {
+		return array(
+			'success'     => false,
+			'data'        => array( 'message' => $message ),
+			'status_code' => $status_code,
 		);
 	}
 }
